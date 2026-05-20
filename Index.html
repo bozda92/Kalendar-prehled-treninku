@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrainingBase – Tréninky klienta (trenér)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #111815; font-family: 'DM Sans', system-ui, sans-serif; min-height: 100vh; padding: 32px; color: #dcebd6; }
+.page { max-width: 960px; margin: 0 auto; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.page-title { font-size: 22px; font-weight: 700; color: #dcebd6; display: flex; align-items: center; gap: 10px; }
+.page-title i { color: #20B28A; font-size: 22px; }
+.client-pill { display: flex; align-items: center; gap: 8px; background: #1f2d28; border: 0.5px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 6px 14px 6px 8px; font-size: 13px; color: #9ab8a8; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: rgba(32,178,138,0.2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #20B28A; }
+.header-actions { display: flex; gap: 8px; }
+.btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 0.5px solid rgba(255,255,255,0.1); background: none; color: #9ab8a8; transition: all .15s; }
+.btn:hover { background: rgba(255,255,255,0.05); color: #dcebd6; }
+.btn.primary { background: #20B28A; border-color: #20B28A; color: #fff; }
+.btn.primary:hover { background: #1d9e7a; }
+
+.filters { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.filter-btn { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 0.5px solid rgba(255,255,255,0.08); background: none; color: #6a9a7a; transition: all .15s; }
+.filter-btn:hover { color: #dcebd6; border-color: rgba(255,255,255,0.2); }
+.filter-btn.active { background: rgba(32,178,138,0.15); border-color: rgba(32,178,138,0.35); color: #20B28A; }
+.filter-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.08); margin: 0 4px; }
+.search-wrap { margin-left: auto; position: relative; }
+.search-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6a9a7a; font-size: 15px; pointer-events: none; }
+.search-wrap input { background: #1f2d28; border: 0.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 7px 12px 7px 32px; font-size: 13px; color: #dcebd6; outline: none; width: 200px; }
+.search-wrap input::placeholder { color: #4a7a5a; }
+.search-wrap input:focus { border-color: rgba(32,178,138,0.3); }
+
+.layout { display: flex; gap: 0; align-items: flex-start; }
+
+/* MĚSÍČNÍ NAVIGACE */
+.month-nav { width: 180px; flex-shrink: 0; position: sticky; top: 32px; margin-right: 28px; }
+.month-nav-title { font-size: 10px; font-weight: 600; color: #4a7a5a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-left: 4px; }
+.month-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; cursor: pointer; margin-bottom: 2px; transition: background .12s; border: 0.5px solid transparent; }
+.month-item:hover { background: rgba(255,255,255,0.04); }
+.month-item.active { background: rgba(32,178,138,0.12); border-color: rgba(32,178,138,0.25); }
+.month-item .m-name { font-size: 13px; font-weight: 500; color: #9ab8a8; }
+.month-item.active .m-name { color: #20B28A; }
+.month-item .m-count { font-size: 11px; color: #4a7a5a; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 1px 7px; }
+.month-item.active .m-count { background: rgba(32,178,138,0.15); color: #20B28A; }
+.month-sep { width: 100%; height: 0.5px; background: rgba(255,255,255,0.05); margin: 8px 0; }
+
+/* TIMELINE */
+.timeline-wrap { flex: 1; min-width: 0; }
+.month-section { margin-bottom: 32px; }
+.month-label { font-size: 13px; font-weight: 600; color: #20B28A; text-transform: uppercase; letter-spacing: 0.8px; padding: 0 0 12px 28px; display: flex; align-items: center; gap: 8px; }
+.month-label .m-line { flex: 1; height: 0.5px; background: rgba(32,178,138,0.2); }
+.month-label .m-stats { font-size: 11px; font-weight: 400; color: #4a7a5a; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+
+.row { display: flex; gap: 0; align-items: stretch; margin-bottom: 8px; }
+.dot-col { width: 28px; display: flex; flex-direction: column; align-items: center; padding-top: 20px; flex-shrink: 0; }
+.dot-circle { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.dot-circle.done { background: #20B28A; }
+.dot-circle.plan { background: #4a90a4; }
+.dot-line { width: 1px; background: rgba(255,255,255,0.06); flex: 1; margin-top: 5px; }
+
+.card { background: #1a2520; border: 0.5px solid rgba(255,255,255,0.07); border-radius: 14px; flex: 1; min-width: 0; transition: border-color .15s; overflow: hidden; }
+.card:hover { border-color: rgba(32,178,138,0.22); }
+.card-top { display: flex; align-items: center; gap: 10px; padding: 13px 16px; }
+.card-date { font-size: 15px; font-weight: 700; color: #dcebd6; letter-spacing: -0.2px; min-width: 110px; }
+.card-date .day { font-size: 12px; font-weight: 400; color: #4a7a5a; display: block; margin-top: 1px; }
+.badges { display: flex; gap: 5px; flex-wrap: wrap; }
+.badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.badge-intent { background: rgba(255,255,255,0.06); color: #9ab8a8; border: 0.5px solid rgba(255,255,255,0.09); }
+.badge-hard { background: rgba(220,60,60,0.14); color: #e08080; border: 0.5px solid rgba(220,60,60,0.22); }
+.badge-medium { background: rgba(200,140,30,0.14); color: #d4a84b; border: 0.5px solid rgba(200,140,30,0.22); }
+.badge-easy { background: rgba(32,178,138,0.12); color: #5ecba8; border: 0.5px solid rgba(32,178,138,0.2); }
+.badge-plan { background: rgba(74,144,164,0.12); color: #6bc5db; border: 0.5px solid rgba(74,144,164,0.2); }
+.badge-klient { background: rgba(100,100,200,0.12); color: #a0a8e0; border: 0.5px solid rgba(100,100,200,0.2); }
+.rpe-wrap { display: flex; align-items: center; gap: 6px; margin-left: 4px; }
+.rpe-bar { width: 60px; height: 4px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+.rpe-fill { height: 100%; border-radius: 2px; }
+.card-actions { display: flex; gap: 2px; align-items: center; margin-left: auto; opacity: 0; transition: opacity .15s; }
+.card:hover .card-actions { opacity: 1; }
+.act-btn { background: none; border: none; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #4a7a5a; font-size: 16px; transition: background .12s, color .12s; }
+.act-btn:hover { background: rgba(255,255,255,0.06); color: #dcebd6; }
+.act-btn.danger:hover { background: rgba(220,60,60,0.1); color: #e08080; }
+.card-body { padding: 0 16px 12px; }
+.divider { border: none; border-top: 0.5px solid rgba(255,255,255,0.05); margin: 0 0 11px; }
+.ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 24px; }
+.ex-grid.single { grid-template-columns: 1fr; }
+.ex-row { display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 6px; padding: 2px 0; }
+.ex-id { color: #20B28A; font-weight: 600; font-size: 11px; }
+.ex-name { font-size: 12px; color: #c5ddd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-params { font-size: 11px; color: #5a8a6a; white-space: nowrap; }
+.show-more-btn { background: none; border: none; cursor: pointer; color: #20B28A; font-size: 11px; padding: 6px 0 0; display: flex; align-items: center; gap: 4px; }
+.show-more-btn:hover { color: #5ecba8; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="page-title"><i class="ti ti-barbell"></i>Tréninky klienta</div>
+      <div class="client-pill"><div class="avatar">JH</div>Jana Horáková</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn"><i class="ti ti-chart-bar" style="font-size:15px"></i> Přehled</button>
+      <button class="btn primary"><i class="ti ti-plus" style="font-size:15px"></i> Přidat trénink</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('vse',this)">Vše</button>
+    <button class="filter-btn" onclick="setFilter('plan',this)">Naplánované</button>
+    <button class="filter-btn" onclick="setFilter('done',this)">Absolvované</button>
+    <div class="filter-sep"></div>
+    <button class="filter-btn" onclick="setFilter('klient',this)">Online trénink</button>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Hledat trénink…" oninput="filterSearch(this.value)">
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- MĚSÍČNÍ SIDEBAR -->
+    <div class="month-nav">
+      <div class="month-nav-title">Měsíce</div>
+      <div class="month-item" onclick="scrollToMonth('m2026-03')">
+        <span class="m-name">Březen 2026</span>
+        <span class="m-count">3</span>
+      </div>
+      <div class="month-item" onclick="scrollToMonth('m2026-04')">
+        <span class="m-name">Duben 2026</span>
+        <span class="m-count">5</span>
+      </div>
+      <div class="month-item active" id="nav-m2026-05" onclick="scrollToMonth('m2026-05')">
+        <span class="m-name">Květen 2026</span>
+        <span class="m-count">5</span>
+      </div>
+      <div class="month-sep"></div>
+      <div class="month-item" onclick="scrollToMonth('m2026-06')" style="opacity:0.5;">
+        <span class="m-name">Červen 2026</span>
+        <span class="m-count">3</span>
+      </div>
+      <div class="month-item" onclick="scrollToMonth('m2026-07')" style="opacity:0.5;">
+        <span class="m-name">Červenec 2026</span>
+        <span class="m-count">2</span>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline-wrap" id="timelineWrap">
+
+      <div class="month-section" id="m2026-03">
+        <div class="month-label">Březen 2026 <div class="m-line"></div><span class="m-stats">3 tréninky</span></div>
+        <div class="row" data-status="done" data-klient="0">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">10. 3. 2026 <span class="day">Úterý</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Záda + Biceps</span>
+                <span class="badge badge-medium">Střední · RPE 6</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:60%;background:#d4a84b"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Pull-up</span><span class="ex-params">4×6</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Bent-over row</span><span class="ex-params">3×8, 55 kg</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Cable curl</span><span class="ex-params">3×12, 12 kg</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" data-status="done" data-klient="1">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">17. 3. 2026 <span class="day">Úterý</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Nohy</span>
+                <span class="badge badge-hard">Těžký · RPE 9</span>
+                <span class="badge badge-klient"><i class="ti ti-wifi" style="font-size:10px;margin-right:2px"></i>Online trénink</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:90%;background:#e08080"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Squat</span><span class="ex-params">4×5, 85 kg</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Leg press</span><span class="ex-params">3×12</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" data-status="done" data-klient="0">
+          <div class="dot-col"><div class="dot-circle done"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">24. 3. 2026 <span class="day">Úterý</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Full body</span>
+                <span class="badge badge-easy">Lehký · RPE 4</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:40%;background:#5ecba8"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Hip airplane</span><span class="ex-params">2×10</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Goblet squat</span><span class="ex-params">3×8, 20 kg</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section" id="m2026-04">
+        <div class="month-label">Duben 2026 <div class="m-line"></div><span class="m-stats">5 tréninků</span></div>
+        <div class="row" data-status="done" data-klient="0">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">3. 4. 2026 <span class="day">Pátek</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Hrudník + Triceps</span>
+                <span class="badge badge-medium">Střední · RPE 7</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:70%;background:#d4a84b"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Bench press</span><span class="ex-params">4×5, 75 kg</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Triceps pushdown</span><span class="ex-params">3×12</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" data-status="done" data-klient="1">
+          <div class="dot-col"><div class="dot-circle done"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">27. 4. 2026 <span class="day">Neděle</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Nohy</span>
+                <span class="badge badge-hard">Těžký · RPE 8</span>
+                <span class="badge badge-klient"><i class="ti ti-wifi" style="font-size:10px;margin-right:2px"></i>Online trénink</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:80%;background:#e08080"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Squat</span><span class="ex-params">4×5, 88 kg</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Nordic curl</span><span class="ex-params">3×5</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section" id="m2026-05">
+        <div class="month-label">Květen 2026 <div class="m-line"></div><span class="m-stats">5 tréninků · 2 naplánované</span></div>
+
+        <div class="row" data-status="done" data-klient="1">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">14. 5. 2026 <span class="day">Čtvrtek</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Nohy</span>
+                <span class="badge badge-hard">Těžký · RPE 8–10</span>
+                <span class="badge badge-klient"><i class="ti ti-wifi" style="font-size:10px;margin-right:2px"></i>Online trénink</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:90%;background:#e08080"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid single">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Goblet squat</span><span class="ex-params">2×6, 30 kg</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" data-status="done" data-klient="1">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">14. 5. 2026 <span class="day">Čtvrtek</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Full body</span>
+                <span class="badge badge-medium">Střední · RPE 6–7</span>
+                <span class="badge badge-klient"><i class="ti ti-wifi" style="font-size:10px;margin-right:2px"></i>Online trénink</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:65%;background:#d4a84b"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid" id="ex2">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Hip airplaneStability…</span><span class="ex-params">2×10</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Proprioception – pelvis tilts…</span><span class="ex-params">2×5</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Single leg RDL – cont…</span><span class="ex-params">3×12, 12 kg</span></div>
+                <div class="ex-row"><span class="ex-id">B2</span><span class="ex-name">Soleus – standing…</span><span class="ex-params">3×30, 12 kg</span></div>
+              </div>
+              <div class="ex-grid" id="more2" style="display:none;margin-top:3px;">
+                <div class="ex-row"><span class="ex-id">C</span><span class="ex-name">Reverse sprinter bridge</span><span class="ex-params">3×6</span></div>
+                <div class="ex-row"><span class="ex-id">D</span><span class="ex-name">Spinal extension/flexion…</span><span class="ex-params">3×10</span></div>
+              </div>
+              <button class="show-more-btn" onclick="toggleMore('more2',this)">
+                <i class="ti ti-chevron-down" style="font-size:11px"></i> Zobrazit další (2)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" data-status="done" data-klient="0">
+          <div class="dot-col"><div class="dot-circle done"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">17. 5. 2026 <span class="day">Neděle</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Záda + Biceps</span>
+                <span class="badge badge-easy">Lehký · RPE 4</span>
+              </div>
+              <div class="rpe-wrap"><div class="rpe-bar"><div class="rpe-fill" style="width:35%;background:#5ecba8"></div></div></div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Pull-up</span><span class="ex-params">4×6</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Bent-over row</span><span class="ex-params">3×8, 60 kg</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Cable curl</span><span class="ex-params">3×12, 15 kg</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" data-status="plan" data-klient="0">
+          <div class="dot-col"><div class="dot-circle plan"></div><div class="dot-line"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">22. 5. 2026 <span class="day">Pátek</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Hrudník + Triceps</span>
+                <span class="badge badge-plan">Naplánováno</span>
+              </div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Bench press</span><span class="ex-params">4×5, 80 kg</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Cable fly</span><span class="ex-params">3×15</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Triceps pushdown</span><span class="ex-params">3×12</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" data-status="plan" data-klient="0">
+          <div class="dot-col"><div class="dot-circle plan"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">26. 5. 2026 <span class="day">Úterý</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Nohy</span>
+                <span class="badge badge-plan">Naplánováno</span>
+              </div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">Squat</span><span class="ex-params">4×5, 90 kg</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Leg press</span><span class="ex-params">3×12</span></div>
+                <div class="ex-row"><span class="ex-id">B1</span><span class="ex-name">Nordic curl</span><span class="ex-params">3×5</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section" id="m2026-06" style="opacity:0.6;">
+        <div class="month-label">Červen 2026 <div class="m-line"></div><span class="m-stats">3 naplánované</span></div>
+        <div class="row" data-status="plan" data-klient="0">
+          <div class="dot-col"><div class="dot-circle plan"></div></div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-date">5. 6. 2026 <span class="day">Pátek</span></div>
+              <div class="badges">
+                <span class="badge badge-intent">Záda + Ramena</span>
+                <span class="badge badge-plan">Naplánováno</span>
+              </div>
+              <div class="card-actions">
+                <button class="act-btn" aria-label="Náhled"><i class="ti ti-eye"></i></button>
+                <button class="act-btn" aria-label="Duplikovat"><i class="ti ti-copy"></i></button>
+                <button class="act-btn" aria-label="Upravit"><i class="ti ti-edit"></i></button>
+                <button class="act-btn danger" aria-label="Smazat"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="divider"></div>
+              <div class="ex-grid">
+                <div class="ex-row"><span class="ex-id">A1</span><span class="ex-name">OHP</span><span class="ex-params">4×5, 50 kg</span></div>
+                <div class="ex-row"><span class="ex-id">A2</span><span class="ex-name">Lat pulldown</span><span class="ex-params">3×10</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMore(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.style.display !== 'none';
+  el.style.display = open ? 'none' : 'grid';
+  btn.innerHTML = open
+    ? '<i class="ti ti-chevron-down" style="font-size:11px"></i> Zobrazit další (2)'
+    : '<i class="ti ti-chevron-up" style="font-size:11px"></i> Skrýt cviky';
+}
+
+function scrollToMonth(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.month-item').forEach(m => m.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+}
+
+let activeFilter = 'vse';
+let searchVal = '';
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function filterSearch(val) {
+  searchVal = val.toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  document.querySelectorAll('.row').forEach(row => {
+    const status = row.dataset.status;
+    const klient = row.dataset.klient;
+    const text = row.innerText.toLowerCase();
+    let show = true;
+    if (activeFilter === 'plan' && status !== 'plan') show = false;
+    if (activeFilter === 'done' && status !== 'done') show = false;
+    if (activeFilter === 'klient' && klient !== '1') show = false;
+    if (searchVal && !text.includes(searchVal)) show = false;
+    row.style.display = show ? 'flex' : 'none';
+  });
+}
+
+const navItems = document.querySelectorAll('.month-item');
+navItems.forEach((item, i) => {
+  const ids = ['m2026-03','m2026-04','m2026-05','m2026-06','m2026-07'];
+  item.id = 'nav-' + ids[i];
+});
+</script>
+</body>
+</html>
